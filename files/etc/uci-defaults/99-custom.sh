@@ -112,16 +112,4 @@ uci commit dropbear
 
 log "Network configuration committed"
 
-# --------------------------------
-# 7. Android TV hostname mapping
-# --------------------------------
-
-uci add dhcp domain
-uci set "dhcp.@domain[-1].name=time.android.com"
-uci set "dhcp.@domain[-1].ip=203.107.6.88"
-
-uci commit dhcp
-
-log "Configuration completed"
-
 exit 0
