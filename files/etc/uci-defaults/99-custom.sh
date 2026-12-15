@@ -86,7 +86,7 @@ uci -q delete firewall.iptv
 uci set firewall.iptv='zone'
 uci set firewall.iptv.name='iptv'
 uci add_list firewall.iptv.network='iptv'
-uci set firewall.iptv.input='REJECT'
+uci set firewall.iptv.input='ACCEPT'
 uci set firewall.iptv.output='ACCEPT'
 uci set firewall.iptv.forward='REJECT'
 uci set firewall.iptv.masq='0'
@@ -115,8 +115,6 @@ log "Network configuration committed"
 # --------------------------------
 # 7. Android TV hostname mapping
 # --------------------------------
-
-uci -q delete dhcp.@domain[0]
 
 uci add dhcp domain
 uci set "dhcp.@domain[-1].name=time.android.com"
