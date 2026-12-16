@@ -144,7 +144,9 @@ jobs:
         run: |
           sh -n "${{ github.workspace }}/files/etc/uci-defaults/99-custom.sh"
           bash -n "${{ github.workspace }}/rockchip/build25.sh"
-          echo "Shell syntax validation passed."
+          bash -n "${{ github.workspace }}/shell/apk-custom-packages.sh"
+          sh -n "${{ github.workspace }}/shell/apk-prepare-packages.sh"
+          echo "All custom shell scripts passed syntax validation."
       
       - name: Save Custom Router IP into OpenWrt files
         run: |
