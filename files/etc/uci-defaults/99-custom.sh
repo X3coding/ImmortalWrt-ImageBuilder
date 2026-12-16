@@ -13,6 +13,7 @@ log() {
     echo "$(date) $*" >> "$LOGFILE"
 }
 
+[ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = 'friendlyarm,nanopi-r5s' ] || exit 0
 log "Starting NanoPi R5S custom configuration"
 
 # ------------------------------------------------------------
@@ -165,6 +166,15 @@ uci set firewall.allow_iptv_multicast.proto='udp'
 uci set firewall.allow_iptv_multicast.dest_ip='224.0.0.0/4'
 uci set firewall.allow_iptv_multicast.target='ACCEPT'
 
+uci -q delete firewall.allow_iptv_dhcp
+uci set firewall.allow_iptv_dhcp='rule'
+uci set firewall.allow_iptv_dhcp.name='Allow-IPTV-DHCP'
+uci set firewall.allow_iptv_dhcp.src='iptv'
+uci set firewall.allow_iptv_dhcp.proto='udp'
+uci set firewall.allow_iptv_dhcp.dest_port='68'
+uci set firewall.allow_iptv_dhcp.family='ipv4'
+uci set firewall.allow_iptv_dhcp.target='ACCEPT'
+
 # rtp2httpd FCC replies use the configured local UDP range.
 uci -q delete firewall.allow_iptv_fcc_udp
 uci set firewall.allow_iptv_fcc_udp='rule'
@@ -201,7 +211,10 @@ fi
 
 uci set "rtp2httpd.$RTP2HTTPD_SECTION.disabled=0"
 uci set "rtp2httpd.$RTP2HTTPD_SECTION.respawn=1"
+uci -q delete "rtp2httpd.$RTP2HTTPD_SECTION.listen"
 uci set "rtp2httpd.$RTP2HTTPD_SECTION.port=5140"
+uci set "rtp2httpd.$RTP2HTTPD_SECTION.use_config_file=0"
+uci set "rtp2httpd.$RTP2HTTPD_SECTION.advanced_interface_settings=0"
 uci set "rtp2httpd.$RTP2HTTPD_SECTION.upstream_interface=eth2"
 uci set "rtp2httpd.$RTP2HTTPD_SECTION.verbose=3"
 uci set "rtp2httpd.$RTP2HTTPD_SECTION.maxclients=10"
@@ -227,6 +240,7 @@ uci commit dhcp
 uci commit firewall
 uci commit dropbear
 uci commit rtp2httpd
+rm -f "$PPPOE_SETTINGS"
 
 log "R5S network configuration committed successfully"
 exit 0
