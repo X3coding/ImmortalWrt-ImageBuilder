@@ -165,6 +165,15 @@ uci set firewall.allow_iptv_multicast.proto='udp'
 uci set firewall.allow_iptv_multicast.dest_ip='224.0.0.0/4'
 uci set firewall.allow_iptv_multicast.target='ACCEPT'
 
+# rtp2httpd FCC replies use the configured local UDP range.
+uci -q delete firewall.allow_iptv_fcc_udp
+uci set firewall.allow_iptv_fcc_udp='rule'
+uci set firewall.allow_iptv_fcc_udp.name='Allow-IPTV-FCC-UDP-Replies'
+uci set firewall.allow_iptv_fcc_udp.src='iptv'
+uci set firewall.allow_iptv_fcc_udp.proto='udp'
+uci set firewall.allow_iptv_fcc_udp.dest_port='40000-40100'
+uci set firewall.allow_iptv_fcc_udp.target='ACCEPT'
+
 # Ensure LAN can reach router services (LuCI, DNS, SSH, rtp2httpd).
 LAN_ZONE=""
 for section in $(uci -q show firewall | sed -n "s/^firewall\\.@zone\\[\\([0-9][0-9]*\\)\\]\\.name='lan'$/@zone[\\1]/p"); do
@@ -197,6 +206,7 @@ uci set "rtp2httpd.$RTP2HTTPD_SECTION.upstream_interface=eth2"
 uci set "rtp2httpd.$RTP2HTTPD_SECTION.verbose=3"
 uci set "rtp2httpd.$RTP2HTTPD_SECTION.maxclients=10"
 uci set "rtp2httpd.$RTP2HTTPD_SECTION.workers=1"
+uci set "rtp2httpd.$RTP2HTTPD_SECTION.fcc_listen_port_range=40000-40100"
 
 if [ -x /etc/init.d/rtp2httpd ]; then
     /etc/init.d/rtp2httpd enable
