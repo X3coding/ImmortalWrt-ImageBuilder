@@ -1,4 +1,5 @@
 #!/bin/bash
+set -eo pipefail
 # Log file for debugging
 source shell/apk-custom-packages.sh
 echo "第三方APK软件包: $CUSTOM_PACKAGES"
@@ -99,6 +100,7 @@ if echo "$PACKAGES" | grep -q "luci-app-ssr-plus"; then
     MIHOMO_URL="https://github.com/MetaCubeX/mihomo/releases/download/v1.19.24/mihomo-linux-arm64-v1.19.24.gz"
     mkdir -p files/usr/bin
     wget -qO- "$MIHOMO_URL" | gzip -dc > files/usr/bin/mihomo
+    test -s files/usr/bin/mihomo
     chmod +x files/usr/bin/mihomo
     echo "✅ 已下载 mihomo core"
     ls -lah files/usr/bin
