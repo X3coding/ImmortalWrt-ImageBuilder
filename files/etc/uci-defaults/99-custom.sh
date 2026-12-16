@@ -178,7 +178,35 @@ else
 fi
 
 # ------------------------------------------------------------
-# 5. SSH access on all interfaces (LAN management / recovery)
+# 5. rtp2httpd: enable HTTP IPTV relay and bind upstream to eth2.
+#    rtp2httpd needs the actual Linux device name, not the UCI
+#    logical interface name. Its HTTP listener is available on LAN.
+# ------------------------------------------------------------
+RTP2HTTPD_SECTION=""
+if uci -q get rtp2httpd.@rtp2httpd[0] >/dev/null 2>&1; then
+    RTP2HTTPD_SECTION="@rtp2httpd[0]"
+else
+    uci set rtp2httpd.main='rtp2httpd'
+    RTP2HTTPD_SECTION="main"
+fi
+
+uci set "rtp2httpd.$RTP2HTTPD_SECTION.disabled=0"
+uci set "rtp2httpd.$RTP2HTTPD_SECTION.respawn=1"
+uci set "rtp2httpd.$RTP2HTTPD_SECTION.port=5140"
+uci set "rtp2httpd.$RTP2HTTPD_SECTION.upstream_interface=eth2"
+uci set "rtp2httpd.$RTP2HTTPD_SECTION.verbose=3"
+uci set "rtp2httpd.$RTP2HTTPD_SECTION.maxclients=10"
+uci set "rtp2httpd.$RTP2HTTPD_SECTION.workers=1"
+
+if [ -x /etc/init.d/rtp2httpd ]; then
+    /etc/init.d/rtp2httpd enable
+    log "rtp2httpd enabled on TCP port 5140; IPTV upstream device eth2"
+else
+    log "WARNING: rtp2httpd init script not found; package may not be installed"
+fi
+
+# ------------------------------------------------------------
+# 6. SSH access on all interfaces (LAN management / recovery)
 # ------------------------------------------------------------
 if uci -q get dropbear.@dropbear[0] >/dev/null 2>&1; then
     uci set dropbear.@dropbear[0].Interface=''
@@ -188,6 +216,7 @@ uci commit network
 uci commit dhcp
 uci commit firewall
 uci commit dropbear
+uci commit rtp2httpd
 
 log "R5S network configuration committed successfully"
 exit 0
