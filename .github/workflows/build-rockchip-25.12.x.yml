@@ -102,9 +102,9 @@ on:
         default: false
       include_docker:
         description: |
-          是否编译 Docker 插件
+          是否编译 Docker 插件（家庭路由默认关闭，减少体积）
         required: true
-        default: 'yes'
+        default: 'no'
         type: choice
         options:
           - 'yes'
