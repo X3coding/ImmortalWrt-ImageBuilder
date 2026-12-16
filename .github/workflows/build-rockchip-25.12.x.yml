@@ -1,6 +1,12 @@
 name: Build 25.12.x Rockchip
 # 目前此工作流可以集成imm仓库内的软件 第三方软件暂不能集成(待开发)
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/build-rockchip-25.12.x.yml'
+      - 'files/etc/uci-defaults/99-custom.sh'
+      - 'rockchip/build25.sh'
+      - 'shell/**'
   workflow_dispatch:
     inputs:
       luci_version:
@@ -128,7 +134,23 @@ permissions:
   contents: write
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+      - name: Validate R5S scripts
+        run: |
+          sh -n "${{ github.workspace }}/files/etc/uci-defaults/99-custom.sh"
+          bash -n "${{ github.workspace }}/rockchip/build25.sh"
+          bash -n "${{ github.workspace }}/shell/apk-custom-packages.sh"
+          sh -n "${{ github.workspace }}/shell/apk-prepare-packages.sh"
+          git diff --check
+          echo "R5S script validation passed."
+
   build:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-22.04
 
     steps:
