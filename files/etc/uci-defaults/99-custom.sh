@@ -71,7 +71,22 @@ uci -q delete network.iptv
 uci set network.iptv='interface'
 uci set network.iptv.device='eth2'
 uci set network.iptv.proto='dhcp'
-uci set network.iptv.macaddr='E8:17:11:71:C1:97'
+# MAC 地址应配置在 eth2 对应的底层 device 节，而不是逻辑 interface 节
+IPTV_DEVICE_SECTION=""
+for section in $(uci -q show network | sed -n "s/^network\\.\\([^=]*\\)\\.name='eth2'$/\\1/p"); do
+    IPTV_DEVICE_SECTION="$section"
+    break
+done
+
+if [ -z "$IPTV_DEVICE_SECTION" ]; then
+    IPTV_DEVICE_SECTION="iptv_eth2_device"
+    uci set "network.$IPTV_DEVICE_SECTION=device"
+    uci set "network.$IPTV_DEVICE_SECTION.name=eth2"
+fi
+uci set "network.$IPTV_DEVICE_SECTION.macaddr=E8:17:11:71:C1:97"
+
+# 清除之前错误地写在逻辑接口上的 MAC 设置
+uci -q delete network.iptv.macaddr
 uci set network.iptv.defaultroute='0'
 uci set network.iptv.peerdns='0'
 
