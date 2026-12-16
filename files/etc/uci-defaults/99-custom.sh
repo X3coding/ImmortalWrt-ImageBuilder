@@ -76,7 +76,7 @@ ROUTER_IP="192.168.1.254"
 ROUTER_IP_FILE="/etc/config/custom_router_ip.txt"
 if [ -r "$ROUTER_IP_FILE" ]; then
     CONFIGURED_IP="$(sed -n '1p' "$ROUTER_IP_FILE" | tr -d '\r')"
-    if ! echo "$CONFIGURED_IP" | grep -Eq '^([0-9]{1,3}[.]){3}[0-9]{1,3}
+    if ! echo "$CONFIGURED_IP" | grep -Eq '^([0-9]{1,3}[.]){3}[0-9]{1,3}$'; then
         log "ERROR: invalid router IP format in custom_router_ip.txt"
         exit 1
     fi
